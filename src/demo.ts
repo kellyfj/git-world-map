@@ -428,6 +428,9 @@ export function buildDemoResponse(days = 7): ContributionsResponse {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const mappedContributors = contributors.filter((c) => c.lat !== null).length;
+  const mappedCommits = contributors
+    .filter((c) => c.lat !== null)
+    .reduce((sum, c) => sum + c.commitCount, 0);
 
   return {
     demo: true,
@@ -440,6 +443,7 @@ export function buildDemoResponse(days = 7): ContributionsResponse {
     rateLimit: { remaining: null, limit: null, resetAt: null, hasToken: false },
     stats: {
       totalCommits: contributors.reduce((sum, c) => sum + c.commitCount, 0),
+      mappedCommits,
       totalContributors: contributors.length,
       mappedContributors,
       unlocatedContributors: contributors.length - mappedContributors,

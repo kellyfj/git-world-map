@@ -431,6 +431,12 @@ body {
   padding: 0 12px 10px;
 }
 
+.legend-note {
+  font-size: 10.5px;
+  color: var(--dim);
+  margin-bottom: 2px;
+}
+
 .legend-item {
   display: flex;
   align-items: center;

@@ -70,6 +70,7 @@ export interface ContributionsResponse {
   rateLimit: RateLimitInfo;
   stats: {
     totalCommits: number;
+    mappedCommits: number;
     totalContributors: number;
     mappedContributors: number;
     unlocatedContributors: number;

@@ -28,6 +28,7 @@ const el = {
   sidebarReopen: document.getElementById("sidebar-reopen"),
   statusPill: document.getElementById("status-pill"),
   statCommits: document.getElementById("stat-commits"),
+  statCommitsLabel: document.getElementById("stat-commits-label"),
   statContributors: document.getElementById("stat-contributors"),
   statLocations: document.getElementById("stat-locations"),
   statUnlocated: document.getElementById("stat-unlocated"),
@@ -484,6 +485,11 @@ function renderData(data) {
   state.data = data;
 
   el.statCommits.textContent = String(data.stats.totalCommits);
+  const mappedCommits =
+    typeof data.stats.mappedCommits === "number"
+      ? data.stats.mappedCommits
+      : data.locations.reduce((sum, l) => sum + l.commitCount, 0);
+  el.statCommitsLabel.textContent = `Commits (${mappedCommits} mapped)`;
   el.statContributors.textContent = String(data.stats.totalContributors);
   el.statLocations.textContent = String(data.stats.locationCount);
   el.statUnlocated.textContent = String(data.stats.unlocatedContributors);
@@ -503,6 +509,13 @@ function renderData(data) {
 
   // Repo legend
   el.repoLegend.textContent = "";
+  const legendNote = document.createElement("div");
+  legendNote.className = "legend-note";
+  legendNote.textContent = data.demo
+    ? `Sample commits · last ${data.days}d`
+    : `Default branch commits · last ${data.days}d`;
+  el.repoLegend.appendChild(legendNote);
+
   for (const r of data.repos) {
     const row = document.createElement("div");
     row.className = "legend-item";

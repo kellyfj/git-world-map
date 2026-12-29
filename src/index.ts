@@ -157,7 +157,7 @@ async function handleContributions(request: Request, env: Env, url: URL): Promis
 
   const days = parseDays(url);
   const refresh = url.searchParams.get("refresh") === "1";
-  const snapshotKey = `snapshot:v1:${days}:${repos.map((r) => r.toLowerCase()).sort().join(",")}`;
+  const snapshotKey = `snapshot:v2:${days}:${repos.map((r) => r.toLowerCase()).sort().join(",")}`;
 
   const cachedSnapshot =
     (await readKvJson<ContributionsResponse | null>(env, snapshotKey, null)) ??
@@ -318,6 +318,9 @@ async function handleContributions(request: Request, env: Env, url: URL): Promis
 
   const locations = clusterByLocation(contributors);
   const mappedContributors = contributors.filter((c) => c.lat !== null).length;
+  const mappedCommits = contributors
+    .filter((c) => c.lat !== null)
+    .reduce((sum, c) => sum + c.commitCount, 0);
 
   const response: ContributionsResponse = {
     demo: false,
@@ -330,6 +333,7 @@ async function handleContributions(request: Request, env: Env, url: URL): Promis
     rateLimit,
     stats: {
       totalCommits: repoSummaries.reduce((sum, r) => sum + r.commitCount, 0),
+      mappedCommits,
       totalContributors: contributors.length,
       mappedContributors,
       unlocatedContributors: contributors.length - mappedContributors,

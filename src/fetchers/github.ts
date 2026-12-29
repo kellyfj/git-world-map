@@ -3,7 +3,8 @@ import type { FetchContext, RawContributor, RepoContributionFetcher, RepoFetchRe
 
 const REPO_PATTERN = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
 const PROFILE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const MAX_PAGES_PER_REPO = 2; // 200 commits max per repo to stay gentle on subrequests
+const MAX_PAGES_UNAUTH = 2; // 200 commits max without token to stay gentle on rate limits
+const MAX_PAGES_WITH_TOKEN = 5; // 500 commits max when GITHUB_TOKEN is configured
 const MAX_COMMITS_PER_CONTRIBUTOR = 6;
 
 interface GitHubCommitItem {
@@ -98,7 +99,9 @@ export class GitHubRestFetcher implements RepoContributionFetcher {
     const commits: GitHubCommitItem[] = [];
     let truncated = false;
 
-    for (let page = 1; page <= MAX_PAGES_PER_REPO; page += 1) {
+    const maxPages = ctx.env.GITHUB_TOKEN ? MAX_PAGES_WITH_TOKEN : MAX_PAGES_UNAUTH;
+
+    for (let page = 1; page <= maxPages; page += 1) {
       const url = new URL(`https://api.github.com/repos/${repo}/commits`);
       url.searchParams.set("since", ctx.sinceIso);
       url.searchParams.set("until", ctx.untilIso);
@@ -131,7 +134,7 @@ export class GitHubRestFetcher implements RepoContributionFetcher {
 
       commits.push(...pageItems);
       if (pageItems.length < 100) break;
-      if (page === MAX_PAGES_PER_REPO) truncated = true;
+      if (page === maxPages) truncated = true;
     }
 
     const byContributor = new Map<string, RawContributor>();
