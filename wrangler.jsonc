@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "git-world-map",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-02-14",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "3248f152a3704ea1a29ee969466deeb6"
+    }
+  ]
+}

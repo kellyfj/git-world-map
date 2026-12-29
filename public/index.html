@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commit Atlas — Git Contributions World Map</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="map" aria-label="World map of git contributions"></div>
+
+    <!-- Top floating toolbar -->
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>Commit Atlas</h1>
+          <span class="brand-sub">Git activity on the edge</span>
+        </div>
+      </div>
+
+      <form id="repo-form" class="repo-form" autocomplete="off">
+        <input
+          id="repo-input"
+          type="text"
+          placeholder="Add repo (e.g. apache/pulsar)"
+          aria-label="Add public GitHub repository"
+        />
+        <button type="submit" class="btn btn-primary" id="add-repo-btn">Add</button>
+      </form>
+
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Time window">
+          <button type="button" class="seg-btn" data-days="1">24h</button>
+          <button type="button" class="seg-btn active" data-days="7">7d</button>
+          <button type="button" class="seg-btn" data-days="14">14d</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="refresh-btn" title="Refresh data">
+          ↻ Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Active repo chips & presets -->
+    <div class="chipbar">
+      <div id="active-repos" class="chip-group" aria-label="Selected repositories"></div>
+      <div class="preset-group" aria-label="Quick presets">
+        <span class="preset-label">Try:</span>
+        <button type="button" class="preset-btn" data-preset="cloudflare/workers-sdk">
+          cloudflare/workers-sdk
+        </button>
+        <button type="button" class="preset-btn" data-preset="apache/pulsar">apache/pulsar</button>
+        <button type="button" class="preset-btn" data-preset="astral-sh/uv">astral-sh/uv</button>
+        <button type="button" class="preset-btn preset-demo" id="demo-btn">Demo</button>
+      </div>
+    </div>
+
+    <!-- Error / info banner -->
+    <div id="banner" class="banner glass hidden" role="alert">
+      <span id="banner-text"></span>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-sm btn-primary hidden" id="banner-demo-btn">
+          Load Demo Data
+        </button>
+        <button type="button" class="btn btn-sm btn-ghost" id="banner-close-btn" aria-label="Dismiss">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Left floating summary & list panel -->
+    <aside id="sidebar" class="sidebar glass">
+      <div class="sidebar-header">
+        <div id="status-pill" class="status-pill">Loading…</div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="sidebar-toggle"
+          title="Collapse panel"
+          aria-label="Collapse panel"
+        >
+          ◀
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-commits">—</div>
+          <div class="stat-label">Commits</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-contributors">—</div>
+          <div class="stat-label">Contributors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-locations">—</div>
+          <div class="stat-label">Map Hubs</div>
+        </div>
+        <button type="button" class="stat-card stat-btn" id="unlocated-btn" title="View contributors without a mapped location">
+          <div class="stat-value" id="stat-unlocated">—</div>
+          <div class="stat-label">Unlocated →</div>
+        </button>
+      </div>
+
+      <div id="repo-legend" class="repo-legend"></div>
+
+      <div id="pending-bar" class="pending-bar hidden">
+        <span id="pending-text"></span>
+        <button type="button" class="btn btn-sm btn-primary" id="load-more-btn">
+          Enrich more
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="contributors" role="tab" aria-selected="true">
+          Contributors
+        </button>
+        <button type="button" class="tab" data-tab="commits" role="tab" aria-selected="false">
+          Activity
+        </button>
+      </div>
+
+      <div id="tab-content" class="tab-content"></div>
+
+      <div class="sidebar-footer">
+        <span id="meta-line">Press / to add a repo · Esc to close drawer</span>
+      </div>
+    </aside>
+
+    <!-- Reopen button when sidebar is collapsed -->
+    <button
+      type="button"
+      id="sidebar-reopen"
+      class="sidebar-reopen glass hidden"
+      aria-label="Show panel"
+    >
+      ☰ Stats
+    </button>
+
+    <!-- Right location / unlocated inspector drawer -->
+    <aside id="drawer" class="drawer glass hidden" aria-label="Details drawer">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title">Location</h2>
+          <p id="drawer-subtitle" class="drawer-subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close" aria-label="Close drawer">
+          ✕
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- Loading overlay badge -->
+    <div id="loading-badge" class="loading-badge glass hidden">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Fetching commits &amp; locations…</span>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
