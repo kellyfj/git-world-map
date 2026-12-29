@@ -59,12 +59,21 @@ if (window.L) {
   });
 
   window.L.control.zoom({ position: "bottomright" }).addTo(map);
-  window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    subdomains: "abcd",
-    maxZoom: 19,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-  }).addTo(map);
+  window.L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 16,
+      attribution:
+        'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    }
+  ).addTo(map);
+  window.L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 16,
+      opacity: 0.9,
+    }
+  ).addTo(map);
 }
 
 function safeUrl(raw) {

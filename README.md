@@ -2,10 +2,12 @@
 
 A lightweight **Cloudflare Worker + Static Assets** app that plots contributors to public GitHub repositories over the last 24h / 7d / 14d on an interactive dark-mode world map.
 
+**Live demo**: https://git-world-map.frankkelly.workers.dev
+
 ## Architecture
 
 ```text
-Browser (Leaflet + CartoDB Dark Matter, zero-build JS)
+Browser (Leaflet + Esri Dark Gray Canvas, zero-build JS)
    │
    ▼
 Cloudflare Worker (`src/index.ts`)
